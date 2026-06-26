@@ -23,3 +23,14 @@ EOF
 
   [ "$status" -ne 0 ]
 }
+
+@test "libnoexec: attempt to use fork(2)" {
+  run env LD_PRELOAD=libnoexec.so LIBNOEXEC_FORK=1 sh -c "echo $$; ( echo $$ ) &  echo $$"
+  cat << EOF
+--- output
+$output
+---
+EOF
+
+  [ "$status" -ne 0 ]
+}
