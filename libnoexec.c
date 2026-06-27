@@ -1,4 +1,4 @@
-/* Copyright (c) 2022-2023, Michael Santos <michael.santos@gmail.com>
+/* Copyright (c) 2022-2026, Michael Santos <michael.santos@gmail.com>
  *
  * Permission to use, copy, modify, and/or distribute this software for any
  * purpose with or without fee is hereby granted, provided that the above
@@ -19,6 +19,8 @@
 void _init(void);
 
 void _init(void) {
-  if (restrict_process() < 0)
+  int rv = (getenv("LIBNOEXEC_FORK") != NULL) ? restrict_process_forkexec()
+                                              : restrict_process_exec();
+  if (rv < 0)
     _exit(111);
 }

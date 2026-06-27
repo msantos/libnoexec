@@ -14,4 +14,5 @@
  */
 #include <stdlib.h>
 
-int restrict_process(void);
+int restrict_process_exec(void);
+int restrict_process_forkexec(void);

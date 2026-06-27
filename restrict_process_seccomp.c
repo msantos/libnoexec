@@ -74,85 +74,85 @@
 #define SECCOMP_AUDIT_ARCH 0
 #endif
 
-int restrict_process(void) {
-  if (getenv("LIBNOEXEC_FORK") != NULL) {
-    struct sock_filter filter[] = {
-        /* Ensure the syscall arch convention is as expected. */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, arch)),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, SECCOMP_AUDIT_ARCH, 1, 0),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_FAIL),
-        /* Load the syscall number for checking. */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, nr)),
+int restrict_process_exec(void) {
+  struct sock_filter filter[] = {
+      /* Ensure the syscall arch convention is as expected. */
+      BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, arch)),
+      BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, SECCOMP_AUDIT_ARCH, 1, 0),
+      BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_FAIL),
+      /* Load the syscall number for checking. */
+      BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, nr)),
 
-    /* Syscalls to non-fatally deny */
+  /* Syscalls to non-fatally deny */
 #ifdef __NR_execv
-        SC_DENY(execv, EACCES),
+      SC_DENY(execv, EACCES),
 #endif
 #ifdef __NR_execve
-        SC_DENY(execve, EACCES),
+      SC_DENY(execve, EACCES),
 #endif
 #ifdef __NR_execveat
-        SC_DENY(execveat, EACCES),
+      SC_DENY(execveat, EACCES),
+#endif
+
+      BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_ALLOW)};
+
+  struct sock_fprog prog = {
+      .len = (unsigned short)(sizeof(filter) / sizeof(filter[0])),
+      .filter = filter,
+  };
+
+  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
+    return -1;
+
+  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
+}
+
+int restrict_process_forkexec(void) {
+  struct sock_filter filter[] = {
+      /* Ensure the syscall arch convention is as expected. */
+      BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, arch)),
+      BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, SECCOMP_AUDIT_ARCH, 1, 0),
+      BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_FAIL),
+      /* Load the syscall number for checking. */
+      BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, nr)),
+
+  /* Syscalls to non-fatally deny */
+#ifdef __NR_execv
+      SC_DENY(execv, EACCES),
+#endif
+#ifdef __NR_execve
+      SC_DENY(execve, EACCES),
+#endif
+#ifdef __NR_execveat
+      SC_DENY(execveat, EACCES),
 #endif
 
 #ifdef __NR_clone
-        SC_DENY(clone, EACCES),
+      SC_DENY(clone, EACCES),
 #endif
 #ifdef __NR_clone2
-        SC_DENY(clone2, EACCES),
+      SC_DENY(clone2, EACCES),
 #endif
 #ifdef __NR_clone3
-        SC_DENY(clone3, EACCES),
+      SC_DENY(clone3, EACCES),
 #endif
 #ifdef __NR_fork
-        SC_DENY(fork, EACCES),
+      SC_DENY(fork, EACCES),
 #endif
 #ifdef __NR_vfork
-        SC_DENY(vfork, EACCES),
+      SC_DENY(vfork, EACCES),
 #endif
 
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_ALLOW)};
+      BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_ALLOW)};
 
-    struct sock_fprog prog = {
-        .len = (unsigned short)(sizeof(filter) / sizeof(filter[0])),
-        .filter = filter,
-    };
+  struct sock_fprog prog = {
+      .len = (unsigned short)(sizeof(filter) / sizeof(filter[0])),
+      .filter = filter,
+  };
 
-    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
-      return -1;
+  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
+    return -1;
 
-    return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
-  } else {
-    struct sock_filter filter[] = {
-        /* Ensure the syscall arch convention is as expected. */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, arch)),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, SECCOMP_AUDIT_ARCH, 1, 0),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_FAIL),
-        /* Load the syscall number for checking. */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, offsetof(struct seccomp_data, nr)),
-
-    /* Syscalls to non-fatally deny */
-#ifdef __NR_execv
-        SC_DENY(execv, EACCES),
-#endif
-#ifdef __NR_execve
-        SC_DENY(execve, EACCES),
-#endif
-#ifdef __NR_execveat
-        SC_DENY(execveat, EACCES),
-#endif
-
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_FILTER_ALLOW)};
-
-    struct sock_fprog prog = {
-        .len = (unsigned short)(sizeof(filter) / sizeof(filter[0])),
-        .filter = filter,
-    };
-
-    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
-      return -1;
-
-    return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
-  }
+  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
 }
 #endif
