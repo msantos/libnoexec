@@ -23,6 +23,8 @@
 #include <linux/filter.h>
 #include <linux/seccomp.h>
 
+static int enforce_policy(struct sock_fprog *prog);
+
 /* macros from openssh-7.2/sandbox-seccomp-filter.c */
 
 /* Linux seccomp_filter sandbox */
@@ -101,10 +103,7 @@ int restrict_process_exec(void) {
       .filter = filter,
   };
 
-  if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
-    return -1;
-
-  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
+  return enforce_policy(&prog);
 }
 
 int restrict_process_forkexec(void) {
@@ -150,9 +149,13 @@ int restrict_process_forkexec(void) {
       .filter = filter,
   };
 
+  return enforce_policy(&prog);
+}
+
+int enforce_policy(struct sock_fprog *prog) {
   if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0)
     return -1;
 
-  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
+  return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, prog);
 }
 #endif
