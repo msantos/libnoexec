@@ -1,7 +1,7 @@
 .PHONY: all clean test
 
 all:
-	$(CC) -Wall -Wextra -pedantic -D_GNU_SOURCE -DRESTRICT_PROCESS_seccomp -nostartfiles -shared -fpic -fPIC \
+	$(CC) -Wall -Wextra -pedantic -D_GNU_SOURCE -DRESTRICT_PROCESS_seccomp -shared -fpic -fPIC \
 		-fvisibility=hidden \
 		-Wconversion -Wshadow \
 		-Wpointer-arith -Wcast-qual \

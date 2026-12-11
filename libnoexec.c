@@ -16,9 +16,7 @@
 
 #include "restrict_process.h"
 
-void _init(void);
-
-void _init(void) {
+static void __attribute__((constructor)) libnoexec_init(void) {
   int rv = (getenv("LIBNOEXEC_FORK") != NULL) ? restrict_process_forkexec()
                                               : restrict_process_exec();
   if (rv < 0)
