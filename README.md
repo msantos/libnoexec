@@ -4,7 +4,7 @@ libnoexec: disable exec(3) for dynamically linked executables
 
 # DESCRIPTION
 
-libnoexec prevents dynamically linked executables from calling [exec(3)](https://man7.org/linux/man-pages/man3/exec.3.html) and optionally [fork(2)](https://man7.org/linux/man-pages/man2/fork.2.html).
+libnoexec prevents dynamically linked executables from calling [exec(3)](https://man.iscode.ca/exec.3) and optionally [fork(2)](https://man.iscode.ca/fork.2).
 
 # EXAMPLES
 
@@ -24,5 +24,5 @@ sh: 0: Cannot fork
 # ENVIRONMENT VARIABLES
 
 LIBNOEXEC_FORK
-:set to any value to disallow executables from calling fork(2) (or
- clone(2) on linux) (default: unset)
+:set to any value to disallow executables from calling [fork(2)](https://man.iscode.ca/fork.2) (or
+ [clone(2)](https://man.iscode.ca/clone.2)) on linux) (default: unset)
